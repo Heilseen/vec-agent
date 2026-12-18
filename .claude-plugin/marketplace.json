@@ -1,0 +1,13 @@
+{
+  "name": "heilseen",
+  "description": "vec-agent: logo and icon design tools for Claude",
+  "owner": { "name": "Heilseen" },
+  "plugins": [
+    {
+      "name": "vec-agent",
+      "source": "./",
+      "description": "Parametric SVG logo engine with geometric linter and visual proof sheet (MCP server)",
+      "category": "design"
+    }
+  ]
+}

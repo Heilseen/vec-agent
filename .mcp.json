@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "vec-agent": {
+      "command": "vec-agent",
+      "args": ["mcp"]
+    }
+  }
+}

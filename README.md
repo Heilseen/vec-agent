@@ -193,6 +193,31 @@ system fonts.
 3. **1-bit Silhouette:** everything in `#111111` on white, with `cut=` respected.
 4. **Micro-Scale:** 64, 32 and 16 real pixels (at width 800), on light and on dark.
 
+## Claude Code plugin
+
+This repository is also a Claude Code plugin marketplace. Install the binary first, so
+`vec-agent` is on your `PATH`:
+
+```bash
+cargo install --git https://github.com/Heilseen/vec-agent
+```
+
+Then add the plugin, which registers the MCP server:
+
+```
+/plugin install vec-agent --marketplace Heilseen/vec-agent
+```
+
+Or, from a shell:
+
+```bash
+claude plugin marketplace add Heilseen/vec-agent
+```
+
+```bash
+claude plugin install vec-agent@heilseen
+```
+
 ## MCP server
 
 `vec-agent mcp` speaks JSON-RPC 2.0 over stdio (one message per line). It implements

@@ -1,0 +1,23 @@
+{
+  "name": "vec-agent",
+  "displayName": "vec-agent",
+  "version": "0.1.0",
+  "description": "Parametric SVG logo engine, geometric manufacturability linter and 4-panel visual proof sheet (light, dark, 1-bit, 16 px) so agents can design and SEE professional logos, emblems and icons.",
+  "author": {
+    "name": "Heilseen"
+  },
+  "homepage": "https://github.com/Heilseen/vec-agent",
+  "repository": "https://github.com/Heilseen/vec-agent",
+  "icon": "./.claude-plugin/icon.png",
+  "keywords": [
+    "svg",
+    "logo",
+    "design",
+    "vector",
+    "icon",
+    "mcp"
+  ],
+  "network": {
+    "hosts": []
+  }
+}
