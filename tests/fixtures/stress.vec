@@ -1,0 +1,20 @@
+# stress.vec — ~120 figuras generadas con rad y mxy para el benchmark.
+rule min_g=.5
+vb 400 400
+let cx=w/2
+let cy=h/2
+
+c core cx cy 34 f=#1b2a41
+c ring cx cy 46 s=#1b2a41 sw=3 f=none
+c dot px(cx,62,0) py(cy,62,0) 4 rad=24 f=#e09a2b
+star sp px(cx,88,0) py(cy,88,0) 9 4 5 rad=16 f=#c0392b
+reg hx px(cx,114,7.5) py(cy,114,7.5) 7 6 rad=24 chamfer=1 f=#2e86de
+a arc cx cy 136 -75 -55 sw=3 rad=12 cap=r
+e el px(cx,152,15) py(cy,152,15) 6 3 rot=15 rad=8 f=#16a085
+q wave px(cx,166,-10),py(cy,166,-10) px(cx,176,0),py(cy,176,0) px(cx,166,10),py(cy,166,10) sw=2 rad=12
+b hook px(cx,184,-8),py(cy,184,-8) px(cx,192,-4),py(cy,192,-4) px(cx,192,4),py(cy,192,4) px(cx,184,8),py(cy,184,8) sw=1.5 rad=4
+c cr 26 26 10 mxy f=#8e44ad
+p tri 14,52 38,52 26,72 fillet=2 mxy
+r bar 52 12 36 8 rx=4 mxy
+l ln 14 90 14 130 sw=2 mxy
+c pole cx 10 4 my f=#1b2a41

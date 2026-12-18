@@ -1,0 +1,16 @@
+# broken.vec — dispara intencionadamente las reglas principales del linter.
+rule sym_x min_g=2 opt_bal=3
+vb 200 200
+
+c zero 40 40 0                             # degenerate: radio 0
+p bow 10,10 50,50 50,10 10,50              # degenerate: polígono auto-intersectante
+reg tri 40 40 10 3 fillet=30               # degenerate: fillet excesivo
+c edge 190 100 20                          # out-of-bounds: se sale por la derecha
+l hair 20 150 80 150 sw=.3                 # thin-stroke: sw < min_s
+c near1 60 100 15
+c near2 91 100 15                          # min-gap: a 1 unidad de near1
+r box 120 120 40 40
+c hit 160 160 15                           # unintended-overlap con box
+p hook 20,180 60,190 100,180 open f=#c33   # unclosed-fill: relleno en path abierto
+c dup1 140 50 10
+c dup2 140.01 50 10 allow=dup1             # duplicate-shape

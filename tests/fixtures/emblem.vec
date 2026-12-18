@@ -1,0 +1,30 @@
+# emblem.vec — "Polaris": estrella polar dorada que atraviesa una insignia hexagonal
+# tallada en espacio negativo. El eje norte-sur perfora el anillo; las puntas
+# laterales descansan exactamente sobre él. Proporciones derivadas de phi.
+rule min_s=1.5 min_g=2 opt_bal=1.5
+vb 200 200
+let cx=w/2
+let cy=h/2
+let R=92
+let r1=R/phi
+let sv=R*0.84
+let sh=r1
+let si=sh/phi^3
+let sd=r1/phi
+let halo=3
+grad night lin 0 8 0 192 #2c3d7a@0 #0c1230@1
+grad gold lin 0 20 0 180 #ffe6a8@0 #f4b84a@.5 #d9851f@1
+
+# Insignia: hexágono con esquinas redondeadas y ribete dorado.
+reg badge cx cy R 6 fillet=10 f=url(#night) s=url(#gold) sw=2.5
+# Espacio negativo tallado en la insignia: anillo, marcas horarias y halo de la estrella.
+c ring cx cy r1 s=#000 sw=3 f=none cut=badge
+c tick px(cx,(r1+R*cos(rad(30)))/2,-75) py(cy,(r1+R*cos(rad(30)))/2,-75) 2.4 rad=12 cut=badge
+p halo px(cx,sv,-90),py(cy,sv,-90) px(cx,si,-45),py(cy,si,-45) px(cx,sh,0),py(cy,sh,0) px(cx,si,45),py(cy,si,45) px(cx,sv,90),py(cy,sv,90) px(cx,si,135),py(cy,si,135) px(cx,sh,180),py(cy,sh,180) px(cx,si,225),py(cy,si,225) s=#000 sw=2*halo join=r cut=badge
+star halo2 cx cy sd si/1.2 4 rot=45 s=#000 sw=2*halo join=r cut=badge
+# Estrella: rosa diagonal + estrella polar alargada, con facetas en sombra.
+star diag cx cy sd si/1.2 4 rot=45 f=url(#gold) allow=north,dfacet,nfacet,efacet
+p dfacet cx,cy px(cx,sd,-45),py(cy,sd,-45) px(cx,si/1.2,0),py(cy,si/1.2,0) f=#b5661a rad=4 allow=dfacet,north,nfacet,efacet
+p north px(cx,sv,-90),py(cy,sv,-90) px(cx,si,-45),py(cy,si,-45) px(cx,sh,0),py(cy,sh,0) px(cx,si,45),py(cy,si,45) px(cx,sv,90),py(cy,sv,90) px(cx,si,135),py(cy,si,135) px(cx,sh,180),py(cy,sh,180) px(cx,si,225),py(cy,si,225) f=url(#gold) allow=nfacet,efacet
+p nfacet cx,cy px(cx,sv,-90),py(cy,sv,-90) px(cx,si,-45),py(cy,si,-45) f=#b5661a rad=2 allow=nfacet,efacet
+p efacet cx,cy px(cx,sh,0),py(cy,sh,0) px(cx,si,45),py(cy,si,45) f=#b5661a rad=2 allow=efacet,nfacet
