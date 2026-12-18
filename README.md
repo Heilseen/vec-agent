@@ -297,3 +297,7 @@ cargo clippy --all-targets --no-default-features -- -D warnings
 cargo build --release
 ./target/release/vec-agent --bench tests/fixtures/stress.vec
 ```
+
+## License
+
+[MIT](LICENSE)

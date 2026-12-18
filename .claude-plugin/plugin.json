@@ -8,6 +8,7 @@
   },
   "homepage": "https://github.com/Heilseen/vec-agent",
   "repository": "https://github.com/Heilseen/vec-agent",
+  "license": "MIT",
   "icon": "./.claude-plugin/icon.png",
   "keywords": [
     "svg",

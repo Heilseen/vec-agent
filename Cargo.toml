@@ -3,6 +3,8 @@ name = "vec-agent"
 version = "0.1.0"
 edition = "2021"
 description = "Parametric SVG vector engine, geometric manufacturability linter and visual proof studio for AI agents"
+license = "MIT"
+repository = "https://github.com/Heilseen/vec-agent"
 publish = false
 
 [features]
