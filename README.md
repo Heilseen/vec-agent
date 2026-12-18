@@ -1,40 +1,40 @@
 # vec-agent
 
-Motor vectorial SVG paramétrico, linter geométrico de fabricabilidad y estudio visual en
-Rust puro, pensado para que **agentes de IA** diseñen logos, emblemas, monogramas e iconos
-de nivel profesional:
+A parametric SVG vector engine, geometric manufacturability linter and visual proof studio
+in pure Rust, built so **AI agents** can design professional-grade logos, emblems, monograms
+and icons:
 
-- **Rápido:** parse + geometría + lint + SVG en ~0,34 ms (mediana) para 120 figuras.
-- **Barato en tokens:** un micro-DSL de una directiva por línea, con expresiones (`w/2`,
-  `R/phi`, `px(cx,r,45)`), en lugar de JSON o SVG a mano.
-- **Con visión real:** un *Logo Proof Sheet* de 4 paneles (claro + retícula, oscuro, silueta
-  1-bit, micro-escala 64/32/16 px) que el agente recibe como imagen vía MCP, para iterar sobre
-  la estética y no solo sobre las matemáticas.
+- **Fast:** parse + geometry + lint + SVG in ~0.34 ms (median) for 120 shapes.
+- **Token-cheap:** a one-directive-per-line micro-DSL with expressions (`w/2`, `R/phi`,
+  `px(cx,r,45)`) instead of hand-written JSON or SVG.
+- **Real vision:** a 4-panel *Logo Proof Sheet* (light + grid, dark, 1-bit silhouette,
+  64/32/16 px micro-scale) that the agent receives as an image over MCP, so it iterates on
+  aesthetics, not just on the maths.
 
-![Proof Sheet de tests/fixtures/emblem.vec](tests/fixtures/emblem_proof.png)
+![Proof Sheet for tests/fixtures/emblem.vec](tests/fixtures/emblem_proof.png)
 
-## Instalación
+## Installation
 
-Requiere Rust estable (edición 2021).
+Requires stable Rust (2021 edition).
 
 ```bash
 cargo build --release
 ```
 
-El binario queda en `target/release/vec-agent`. La feature `png` (activa por defecto) añade
-`resvg`, 100 % Rust, para rasterizar a PNG. Sin ella se obtiene un micro-core **sin ninguna
-dependencia** (sin PNG; el resto funciona igual, incluido el Braille):
+The binary is written to `target/release/vec-agent`. The `png` feature (on by default) adds
+`resvg`, which is 100% Rust, to rasterize to PNG. Without it you get a micro-core with **zero
+dependencies** (no PNG; everything else works the same, Braille included):
 
 ```bash
 cargo build --release --no-default-features
 ```
 
-## Inicio rápido
+## Quick start
 
-`insignia.vec`:
+`badge.vec`:
 
 ```
-# Insignia mínima: disco con anillo tallado y estrella
+# Minimal badge: disc with a carved ring and a star
 vb 100 100
 let cx=w/2
 let cy=h/2
@@ -45,7 +45,7 @@ star mark cx cy R/phi-5 (R/phi-5)/3 5 f=#f4b84a
 ```
 
 ```bash
-vec-agent insignia.vec --ascii --proof proof.png --out insignia.svg
+vec-agent badge.vec --ascii --proof proof.png --out badge.svg
 ```
 
 ```
@@ -62,208 +62,207 @@ vec-agent --bench <INPUT.vec>
 vec-agent mcp
 ```
 
-| Opción | Efecto |
+| Option | Effect |
 |---|---|
-| `-` como entrada | Lee el DSL de stdin. |
-| `--out F` | SVG final minificado (`-` = stdout; el estado pasa a stderr). |
-| `--png F` | PNG de 1024 px de ancho (requiere la feature `png`). |
-| `--proof F` / `--proof-svg F` | Logo Proof Sheet en PNG / SVG. |
-| `--ascii` | Miniatura Unicode Braille de 40×20 caracteres (80×80 subpíxeles). |
-| `--json` | Informe en JSON (`ok`, `errors`, `warnings`, `ink_pct`, `optical_offset`, `aspect`, `shapes`, `us`, `issues`). |
-| `--force` | Exporta `--out`/`--png` aunque haya errores de lint. |
-| `--bench F` | 1.000 iteraciones en memoria; imprime mediana y p99 en µs. |
+| `-` as input | Read the DSL from stdin. |
+| `--out F` | Final minified SVG (`-` = stdout; the status line then goes to stderr). |
+| `--png F` | 1024 px wide PNG (requires the `png` feature). |
+| `--proof F` / `--proof-svg F` | Logo Proof Sheet as PNG / SVG. |
+| `--ascii` | 40×20-character Unicode Braille thumbnail (80×80 sub-pixels). |
+| `--json` | JSON report (`ok`, `errors`, `warnings`, `ink_pct`, `optical_offset`, `aspect`, `shapes`, `us`, `issues`). |
+| `--force` | Write `--out`/`--png` even when lint errors remain. |
+| `--bench F` | 1,000 in-memory iterations; prints median and p99 in µs. |
 
-La salida por defecto es una sola línea (`OK ink=28.4% opt=+0.0,-0.2`, con `Nw` si hay
-warnings) o `FAIL <n>e <m>w` seguido de una línea densa por issue:
+The default output is a single line (`OK ink=28.4% opt=+0.0,-0.2`, plus `Nw` when there are
+warnings) or `FAIL <n>e <m>w` followed by one dense line per issue:
 
 ```
 E min-gap near1|near2 gap=1<2 @75.0,100.0
 W unintended-overlap box|hit edges cross @145.0,160.0
 ```
 
-**Códigos de salida:** `0` OK (warnings permitidos), `1` errores de lint, `2` error de
-uso, parse o E/S (`archivo:linea:col: mensaje`). Con errores de lint no se escriben `--out`
-ni `--png` salvo con `--force`; `--proof` y `--ascii` se generan siempre porque son
-diagnóstico.
+**Exit codes:** `0` OK (warnings allowed), `1` lint errors, `2` usage, parse or I/O error
+(`file:line:col: message`). With lint errors, `--out` and `--png` are not written unless
+`--force` is given; `--proof` and `--ascii` are always produced because they are
+diagnostics.
 
-## El micro-DSL
+## The micro-DSL
 
-Una directiva por línea; `#` al inicio de línea o seguido de espacio es un comentario; las
-líneas vacías se ignoran. Todo número admite una expresión **sin espacios** (los espacios
-solo se permiten dentro de paréntesis: `px(cx, r, 45)`).
+One directive per line. `#` at the start of a line, or followed by a space, starts a
+comment; blank lines are ignored. Every number accepts an expression **without spaces**
+(spaces are allowed only inside parentheses: `px(cx, r, 45)`).
 
-### Expresiones
+### Expressions
 
-`+ - * / ^ ( )`, menos unario, `^` asociativo a la derecha (`-2^2 = -4`). Dividir por cero
-es un error.
+`+ - * / ^ ( )`, unary minus, `^` is right-associative (`-2^2 = -4`). Division by zero is
+an error.
 
-| Nombre | Significado |
+| Name | Meaning |
 |---|---|
-| `w`, `h` | Tamaño del viewBox (definidos por `vb`). |
-| `pi`, `tau`, `phi` | π, 2π, proporción áurea. |
-| `sin cos tan` | En **radianes**. |
-| `sqrt abs min max` | `min`/`max` aceptan uno o más argumentos. |
-| `rad(deg)`, `deg(rad)` | Conversión de ángulos. |
-| `px(cx,r,deg)`, `py(cy,r,deg)` | Coordenadas polares: `cx+r·cos`, `cy+r·sin` (grados). |
+| `w`, `h` | ViewBox size (set by `vb`). |
+| `pi`, `tau`, `phi` | π, 2π, the golden ratio. |
+| `sin cos tan` | In **radians**. |
+| `sqrt abs min max` | `min`/`max` take one or more arguments. |
+| `rad(deg)`, `deg(rad)` | Angle conversion. |
+| `px(cx,r,deg)`, `py(cy,r,deg)` | Polar coordinates: `cx+r·cos`, `cy+r·sin` (degrees). |
 
-**Convenciones:** `y` hacia abajo; 0° = +X; los ángulos positivos giran en sentido
-**horario**.
+**Conventions:** `y` points down; 0° = +X; positive angles turn **clockwise**.
 
-### Escena, variables y recursos
+### Scene, variables and resources
 
-| Directiva | Descripción |
+| Directive | Description |
 |---|---|
-| `vb <w> <h>` | ViewBox, obligatorio antes de cualquier figura. Define `w` y `h`. |
-| `let <name>=<expr>` | Variable inmutable (no puede redefinirse ni usar nombres reservados). |
-| `grad <id> lin <x1> <y1> <x2> <y2> <#c@pos> <#c@pos> […]` | Gradiente lineal → `f=url(#id)` o `s=url(#id)`. |
-| `grad <id> rad <cx> <cy> <r> <#c@pos> <#c@pos> […]` | Gradiente radial. |
-| `rule [min_s=] [min_g=] [sym_x] [sym_y] [opt_bal=] [ink_min=] [ink_max=] [prec=]` | Reglas del linter. Por defecto `min_s=1`, `min_g=1`, `prec=2`. |
+| `vb <w> <h>` | ViewBox; required before any shape. Defines `w` and `h`. |
+| `let <name>=<expr>` | Immutable variable (cannot be redefined or use reserved names). |
+| `grad <id> lin <x1> <y1> <x2> <y2> <#c@pos> <#c@pos> […]` | Linear gradient → `f=url(#id)` or `s=url(#id)`. |
+| `grad <id> rad <cx> <cy> <r> <#c@pos> <#c@pos> […]` | Radial gradient. |
+| `rule [min_s=] [min_g=] [sym_x] [sym_y] [opt_bal=] [ink_min=] [ink_max=] [prec=]` | Linter rules. Defaults: `min_s=1`, `min_g=1`, `prec=2`. |
 
-Los gradientes usan coordenadas del viewBox (`gradientUnits="userSpaceOnUse"`), también en
-las copias rotadas o reflejadas.
+Gradients use viewBox coordinates (`gradientUnits="userSpaceOnUse"`), including on rotated
+or mirrored copies.
 
-### Primitivas
+### Primitives
 
-| Directiva | Figura |
+| Directive | Shape |
 |---|---|
-| `c <id> <cx> <cy> <r>` | Círculo. |
-| `e <id> <cx> <cy> <rx> <ry>` | Elipse. |
-| `r <id> <x> <y> <w> <h> [rx=]` | Rectángulo, opcionalmente con esquinas redondeadas. |
-| `l <id> <x1> <y1> <x2> <y2>` | Segmento. |
-| `p <id> <x,y> <x,y> … [open] [fillet=r \| chamfer=d]` | Polígono (o polilínea con `open`). |
-| `reg <id> <cx> <cy> <r> <n> [rot=] [fillet= \| chamfer=]` | Polígono regular; con `rot=0` el primer vértice apunta arriba. |
-| `star <id> <cx> <cy> <r_out> <r_in> <n> [rot=] [fillet=]` | Estrella de `n` puntas. |
-| `a <id> <cx> <cy> <r> <a0> <a1>` | Arco circular en grados, de `a0` a `a1`. |
-| `q <id> <x0,y0> <cx,cy> <x1,y1>` | Bézier cuadrática. |
-| `b <id> <x0,y0> <c1x,c1y> <c2x,c2y> <x1,y1>` | Bézier cúbica. |
+| `c <id> <cx> <cy> <r>` | Circle. |
+| `e <id> <cx> <cy> <rx> <ry>` | Ellipse. |
+| `r <id> <x> <y> <w> <h> [rx=]` | Rectangle, optionally with rounded corners. |
+| `l <id> <x1> <y1> <x2> <y2>` | Line segment. |
+| `p <id> <x,y> <x,y> … [open] [fillet=r \| chamfer=d]` | Polygon (or polyline with `open`). |
+| `reg <id> <cx> <cy> <r> <n> [rot=] [fillet= \| chamfer=]` | Regular polygon; with `rot=0` the first vertex points up. |
+| `star <id> <cx> <cy> <r_out> <r_in> <n> [rot=] [fillet=]` | `n`-pointed star. |
+| `a <id> <cx> <cy> <r> <a0> <a1>` | Circular arc in degrees, from `a0` to `a1`. |
+| `q <id> <x0,y0> <cx,cy> <x1,y1>` | Quadratic Bézier. |
+| `b <id> <x0,y0> <c1x,c1y> <c2x,c2y> <x1,y1>` | Cubic Bézier. |
 
-`fillet` genera arcos tangentes reales y `chamfer` biseles rectos. Un valor demasiado
-grande para la arista se marca como `degenerate`.
+`fillet` produces true tangent arcs and `chamfer` straight bevels. A value too large for the
+edge is reported as `degenerate`.
 
-**Estilo por defecto:** las figuras cerradas se rellenan de negro; si solo se indica `s=`,
-quedan sin relleno. Las abiertas (`l`, `a`, `q`, `b`, `p … open`) usan trazo negro `sw=1`.
+**Default style:** closed shapes are filled black; if only `s=` is given they are left
+unfilled. Open shapes (`l`, `a`, `q`, `b`, `p … open`) get a black stroke with `sw=1`.
 
 ### Flags
 
-| Flag | Efecto |
+| Flag | Effect |
 |---|---|
-| `f=#hex\|url(#g)\|none` | Relleno (`#rgb` o `#rrggbb`). |
-| `s=…`, `sw=<f>` | Trazo y grosor. |
-| `cap=b\|r\|s`, `join=m\|r\|b` | Remate y unión del trazo. |
-| `dash=<a>,<b>`, `op=<0..1>` | Discontinuo y opacidad. |
-| `rot=<deg>` o `rot=<deg>@<px>,<py>` | Rotación (por defecto alrededor del centro de la figura). |
-| `mx`, `my`, `mxy` | Copias espejo `<id>_mx` (en `x=w/2`), `<id>_my` (en `y=h/2`) y, con `mxy`, también `<id>_mxy`. |
-| `rad=<n>` o `rad=<n>@<px>,<py>` | Array radial: copias `<id>_r1 … <id>_r(n-1)` cada `360/n` grados (por defecto alrededor del centro del viewBox). |
-| `cut=<id>\|all` | **Espacio negativo**: la figura se convierte en una máscara sustractiva sobre `<id>` (y sus copias) o sobre todas las figuras anteriores. |
-| `allow=<id>,…` | Solapamiento intencionado. `allow=<propio id>` permite que las copias de una figura se solapen entre sí. |
+| `f=#hex\|url(#g)\|none` | Fill (`#rgb` or `#rrggbb`). |
+| `s=…`, `sw=<f>` | Stroke and stroke width. |
+| `cap=b\|r\|s`, `join=m\|r\|b` | Stroke cap and join. |
+| `dash=<a>,<b>`, `op=<0..1>` | Dash pattern and opacity. |
+| `rot=<deg>` or `rot=<deg>@<px>,<py>` | Rotation (around the shape's own centre by default). |
+| `mx`, `my`, `mxy` | Mirror copies `<id>_mx` (across `x=w/2`), `<id>_my` (across `y=h/2`) and, with `mxy`, also `<id>_mxy`. |
+| `rad=<n>` or `rad=<n>@<px>,<py>` | Radial array: copies `<id>_r1 … <id>_r(n-1)` every `360/n` degrees (around the viewBox centre by default). |
+| `cut=<id>\|all` | **Negative space**: the shape becomes a subtractive mask on `<id>` (and its copies) or on every earlier shape. |
+| `allow=<id>,…` | Intended overlap. `allow=<own id>` lets a shape's copies overlap each other. |
 
-`cut=` se emite como `<mask>` real, así que los huecos funcionan igual sobre fondo claro y
-oscuro.
+`cut=` is emitted as a real `<mask>`, so the holes behave the same on light and dark
+backgrounds.
 
-## Linter: 10 reglas
+## Linter: 10 rules
 
-| Regla | Sev. | Dispara cuando… |
+| Rule | Sev. | Fires when… |
 |---|---|---|
-| `degenerate` | E | Radio, longitud o área ≤ 0, `n < 3`, polígono auto-intersectante, `fillet`/`chamfer` excesivo, NaN/Inf. |
-| `out-of-bounds` | E | La caja efectiva (con `sw/2`) sale de `[0,w]×[0,h]`; indica borde y exceso. |
-| `thin-stroke` | E | Trazo visible con `sw < min_s`. |
-| `min-gap` | E | `0 < gap < min_g` entre superficies (descontando `sw/2`), incluidas las paredes que deja un `cut=`; da la coordenada `@x,y`. |
-| `unintended-overlap` | W | Los bordes se cruzan o los trazos se tocan, sin `allow=` ni `cut=`. |
-| `unclosed-fill` | W | Relleno visible en una figura abierta. |
-| `broken-sym-x` / `broken-sym-y` | E | Con `sym_x`/`sym_y`, falta el espejo en `x=w/2` / `y=h/2` (tolerancia 0,05). |
-| `duplicate-shape` | W | Dos ids con geometría prácticamente idéntica (tolerancia 0,05). |
-| `optical-imbalance` | W | Con `opt_bal=<tol>`, el centroide se aleja más de `tol` del centro; o `ink_pct` fuera de `[ink_min, ink_max]`. |
+| `degenerate` | E | Radius, length or area ≤ 0, `n < 3`, self-intersecting polygon, excessive `fillet`/`chamfer`, NaN/Inf. |
+| `out-of-bounds` | E | The effective box (including `sw/2`) leaves `[0,w]×[0,h]`; reports the edge and the excess. |
+| `thin-stroke` | E | Visible stroke with `sw < min_s`. |
+| `min-gap` | E | `0 < gap < min_g` between surfaces (after subtracting `sw/2`), including walls left by a `cut=`; reports the `@x,y` coordinate. |
+| `unintended-overlap` | W | Edges cross or strokes touch, without `allow=` or `cut=`. |
+| `unclosed-fill` | W | Visible fill on an open shape. |
+| `broken-sym-x` / `broken-sym-y` | E | With `sym_x`/`sym_y`, a shape has no mirror across `x=w/2` / `y=h/2` (tolerance 0.05). |
+| `duplicate-shape` | W | Two ids with practically identical geometry (tolerance 0.05). |
+| `optical-imbalance` | W | With `opt_bal=<tol>`, the centroid is more than `tol` from the centre; or `ink_pct` is outside `[ink_min, ink_max]`. |
 
-Una figura contenida en un anillo de solo trazo es contención limpia, no un cruce. Dentro de
-una figura rellena, el gap medido es el ancho de la lámina visible (*sliver*).
+A shape inside a stroke-only ring counts as clean containment, not a crossing. Inside a
+filled shape, the measured gap is the width of the visible sliver.
 
-**Métricas:**
-- `ink_pct`: % del viewBox con tinta visible, respetando los `cut=`.
-- `optical_offset`: desplazamiento del centroide de la tinta respecto al centro, en
-  unidades del viewBox.
-- `aspect`: ancho/alto de la caja realmente ocupada.
+**Metrics:**
+- `ink_pct`: % of the viewBox covered by visible ink, with `cut=` holes subtracted.
+- `optical_offset`: offset of the ink centroid from the centre, in viewBox units.
+- `aspect`: width/height of the box the ink actually occupies.
 
 ## Logo Proof Sheet
 
-SVG de 800×600 (escalable) rasterizado con `resvg`. Las etiquetas usan una fuente de trazos
-propia, sin fuentes del sistema.
+An 800×600 SVG (scalable) rasterized with `resvg`. Labels use a built-in stroke font, with no
+system fonts.
 
-1. **Light + Grid:** fondo blanco con ejes, tercios, círculo inscrito y círculo `r/phi`. Una
-   cruz verde marca el centroide óptico; las cajas y cotas rojas, los issues del linter.
-2. **Dark Mode:** fondo `#0F0F12`, para ver si colores y cortes sobreviven.
-3. **1-bit Silhouette:** todo en `#111111` sobre blanco, respetando `cut=`.
-4. **Micro-Scale:** 64, 32 y 16 px reales (con ancho 800), sobre claro y sobre oscuro.
+1. **Light + Grid:** white background with axes, thirds, the inscribed circle and an `r/phi`
+   circle. A green cross marks the optical centroid; red boxes and dimension lines mark lint
+   issues.
+2. **Dark Mode:** `#0F0F12` background, to check that colours and cuts survive.
+3. **1-bit Silhouette:** everything in `#111111` on white, with `cut=` respected.
+4. **Micro-Scale:** 64, 32 and 16 real pixels (at width 800), on light and on dark.
 
-## Servidor MCP
+## MCP server
 
-`vec-agent mcp` habla JSON-RPC 2.0 por stdio (un mensaje por línea). Implementa
-`initialize` (con `instructions` que guían el flujo creativo), `ping`, `tools/list`,
-`tools/call`, `prompts/list` y `prompts/get`.
+`vec-agent mcp` speaks JSON-RPC 2.0 over stdio (one message per line). It implements
+`initialize` (with `instructions` that guide the creative loop), `ping`, `tools/list`,
+`tools/call`, `prompts/list` and `prompts/get`.
 
-Para Claude Code:
+For Claude Code:
 
 ```bash
-claude mcp add vec-agent -- /ruta/absoluta/vec-agent mcp
+claude mcp add vec-agent -- /absolute/path/to/vec-agent mcp
 ```
 
-Para clientes con configuración JSON (por ejemplo, Claude Desktop):
+For clients configured with JSON (for example Claude Desktop):
 
 ```json
-{ "mcpServers": { "vec-agent": { "command": "/ruta/absoluta/vec-agent", "args": ["mcp"] } } }
+{ "mcpServers": { "vec-agent": { "command": "/absolute/path/to/vec-agent", "args": ["mcp"] } } }
 ```
 
-| Tool | Argumentos | Devuelve |
+| Tool | Arguments | Returns |
 |---|---|---|
-| `check_vec` | `source`, `ascii=false` | Lint compacto, métricas, µs y Braille opcional. Barato, para iterar la estructura. |
-| `preview_vec` | `source`, `width=800`, `show_grid=true` | Texto (lint, métricas y checklist de auto-crítica) **+ imagen `image/png`** del Proof Sheet. |
-| `compile_vec` | `source`, `out_svg`, `out_png`, `proof_png`, `force=false` | Escribe los archivos; se niega si hay errores salvo con `force`. Sin `out_svg` devuelve el SVG en línea. |
+| `check_vec` | `source`, `ascii=false` | Compact lint, metrics, µs and an optional Braille thumbnail. Cheap, for iterating on structure. |
+| `preview_vec` | `source`, `width=800`, `show_grid=true` | Text (lint, metrics and a self-critique checklist) **plus an `image/png`** of the Proof Sheet. |
+| `compile_vec` | `source`, `out_svg`, `out_png`, `proof_png`, `force=false` | Writes the files; refuses when errors remain unless `force` is set. Without `out_svg` it returns the SVG inline. |
 
-El prompt `design_logo` (argumentos `brief` y `style`) fija el flujo de trabajo:
+The `design_logo` prompt (arguments `brief` and `style`) sets the workflow:
 
-1. Idea y proporciones con variables (`let`, `phi`, `px`/`py`), usando `fillet`/`chamfer`
-   y `cut=`.
-2. `check_vec` hasta obtener `OK`.
-3. `preview_vec` **siempre** antes de dar un logo por bueno.
-4. Criticar los 4 paneles: silueta, legibilidad a 16 px, espacio negativo, equilibrio y
-   originalidad.
-5. Refinar al menos una vez, volver a `preview_vec` y solo entonces `compile_vec`.
+1. Idea and proportions as variables (`let`, `phi`, `px`/`py`), using `fillet`/`chamfer`
+   and `cut=`.
+2. `check_vec` until it reports `OK`.
+3. **Always** `preview_vec` before calling a logo done.
+4. Critique the 4 panels: silhouette, legibility at 16 px, negative space, balance and
+   originality.
+5. Refine at least once, `preview_vec` again, and only then `compile_vec`.
 
-## Rendimiento y determinismo
+## Performance and determinism
 
-Medido con `vec-agent --bench tests/fixtures/stress.vec` (120 figuras, build release) en el
-entorno de desarrollo:
+Measured with `vec-agent --bench tests/fixtures/stress.vec` (120 shapes, release build) in
+the development environment:
 
-| Binario | Mediana | p99 | Tamaño |
+| Binary | Median | p99 | Size |
 |---|---|---|---|
-| con `png` | ~340 µs | ~450 µs | ~1,7 MiB |
+| with `png` | ~340 µs | ~450 µs | ~1.7 MiB |
 | micro-core (`--no-default-features`) | ~335 µs | ~430 µs | ~610 KiB |
 
-Las cifras varían según la máquina. El SVG y el Proof Sheet son deterministas **byte a
-byte**: números con `prec` decimales, sin ceros sobrantes (`.5`, nunca `-0`), sin atributos
-`transform` (la geometría se hornea) y sin `HashMap` en rutas que afecten a la salida.
+Figures vary by machine. The SVG and the Proof Sheet are deterministic **byte for byte**:
+numbers use `prec` decimals with no trailing zeros (`.5`, never `-0`), there are no
+`transform` attributes (geometry is baked in), and no `HashMap` is used on any path that
+affects output.
 
-## Arquitectura
+## Architecture
 
 ```
-src/lib.rs      API pública: compile, lint, check, emit_svg, emit_proof_svg, render_png, render_braille
-src/main.rs     CLI (parser de argumentos propio)
-src/expr.rs     Evaluador de expresiones de una pasada
-src/dsl.rs      Parser del DSL con errores linea:col
-src/geom.rs     Modelo de escena, teselación adaptativa (TOL 1e-3), fillet/chamfer, distancias,
-                winding number, sweep-and-prune, cobertura de tinta y métricas
-src/lint.rs     Las 10 reglas y el formato de informe
-src/svg.rs      Emisor SVG, Proof Sheet, fuente vectorial y PNG (resvg)
-src/braille.rs  Previsualización Unicode Braille
-src/json.rs     JSON RFC 8259 + Base64
-src/mcp.rs      Servidor MCP
-tests/          Integración (fixtures, CLI, MCP por stdio) y fixtures:
+src/lib.rs      Public API: compile, lint, check, emit_svg, emit_proof_svg, render_png, render_braille
+src/main.rs     CLI (hand-written argument parser)
+src/expr.rs     Single-pass expression evaluator
+src/dsl.rs      DSL parser with line:col errors
+src/geom.rs     Scene model, adaptive tessellation (TOL 1e-3), fillet/chamfer, distances,
+                winding number, sweep-and-prune, ink coverage and metrics
+src/lint.rs     The 10 rules and the report format
+src/svg.rs      SVG emitter, Proof Sheet, stroke font and PNG (resvg)
+src/braille.rs  Unicode Braille preview
+src/json.rs     RFC 8259 JSON + Base64
+src/mcp.rs      MCP server
+tests/          Integration tests (fixtures, CLI, MCP over stdio) and fixtures:
                 broken.vec, emblem.vec (+ emblem_proof.png), stress.vec
 ```
 
-Las invariantes de arquitectura, rendimiento y calidad visual están en
-[`CLAUDE.md`](CLAUDE.md).
+The architecture, performance and visual-quality invariants are in [`CLAUDE.md`](CLAUDE.md).
 
-## Desarrollo
+## Development
 
 ```bash
 cargo test
